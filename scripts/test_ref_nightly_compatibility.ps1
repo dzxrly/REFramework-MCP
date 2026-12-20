@@ -160,10 +160,7 @@ try {
     ) -Encoding utf8NoBOM
 
     $failureStage = "runtime-handoff"
-    $runtimeDinput = Join-Path $runtimeRoot "dinput8.dll"
-    $runtimeBridge = Join-Path $runtimeRoot "reframework_mcp.dll"
-    Copy-Item -LiteralPath $dinputPath -Destination $runtimeDinput
-    Copy-Item -LiteralPath $bridgePath -Destination $runtimeBridge
+    Copy-Item -LiteralPath $dinputPath, $bridgePath -Destination $runtimeRoot
     Copy-Item -LiteralPath (Join-Path $refRoot "LICENSE") -Destination (
         Join-Path $runtimeRoot "REFramework-LICENSE"
     )
@@ -180,14 +177,6 @@ try {
         toolchain = [ordered]@{
             cmake_generator = $CMakeGenerator
             visual_studio_root = $vsRoot
-        }
-        artifacts = [ordered]@{
-            dinput8_sha256 = (
-                Get-FileHash -LiteralPath $runtimeDinput -Algorithm SHA256
-            ).Hash.ToLowerInvariant()
-            bridge_sha256 = (
-                Get-FileHash -LiteralPath $runtimeBridge -Algorithm SHA256
-            ).Hash.ToLowerInvariant()
         }
         completed_at_utc = [DateTime]::UtcNow.ToString("o")
     }

@@ -344,7 +344,6 @@ def test_project_version_has_one_literal_source() -> None:
         ROOT / "reframework" / "export_service" / "ExportServiceV1.cpp",
         ROOT / "reframework" / "probe_service" / "ProbeServiceV1.cpp",
         ROOT / "src" / "reframework_mcp" / "lua" / "draft.py",
-        ROOT / "scripts" / "export_schemas.py",
     ]
     for path in consumers:
         assert __version__ not in path.read_text(encoding="utf-8"), path

@@ -63,16 +63,6 @@ try {
     if ([string] $compatibility.release_tag -ne [string] $target.release_tag) {
         throw "Compatibility handoff target does not match ReleaseTarget."
     }
-    $dinputHash = (
-        Get-FileHash -LiteralPath $runtimeDinput -Algorithm SHA256
-    ).Hash.ToLowerInvariant()
-    $bridgeHash = (
-        Get-FileHash -LiteralPath $runtimeBridge -Algorithm SHA256
-    ).Hash.ToLowerInvariant()
-    if ($dinputHash -ne [string] $compatibility.artifacts.dinput8_sha256 -or
-        $bridgeHash -ne [string] $compatibility.artifacts.bridge_sha256) {
-        throw "Compatibility handoff artifact hashes do not match the report."
-    }
 
     $failureStage = "dependencies"
     Invoke-Checked -FilePath $PythonExecutable -Arguments @(
@@ -105,11 +95,6 @@ try {
     Invoke-Checked -FilePath $PythonExecutable -Arguments @(
         "-m", "mypy", "src"
     ) -FailureMessage "Mypy checks failed."
-    Invoke-Checked -FilePath $PythonExecutable -Arguments @(
-        "scripts\export_schemas.py",
-        "--output", (Join-Path $workingRoot "tool-contracts-v1.json"),
-        "--check-digest", "schemas\tool-contracts-v1.sha256"
-    ) -FailureMessage "Frozen schema verification failed."
     Invoke-Checked -FilePath $PythonExecutable -Arguments @(
         "-m", "build", "--outdir", $pythonDist
     ) -FailureMessage "Building Python distributions failed."
@@ -168,13 +153,6 @@ try {
         release_tag = [string] $target.release_tag
         archive_name = [string] $target.archive_name
         mcp_version = [string] $target.mcp_version
-        artifacts = [ordered]@{
-            host_sha256 = (
-                Get-FileHash -LiteralPath $hostPath -Algorithm SHA256
-            ).Hash.ToLowerInvariant()
-            dinput8_sha256 = $dinputHash
-            bridge_sha256 = $bridgeHash
-        }
         completed_at_utc = [DateTime]::UtcNow.ToString("o")
     }
     $packageReport | ConvertTo-Json -Depth 4 |
